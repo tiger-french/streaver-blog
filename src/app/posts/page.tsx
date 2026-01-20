@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import type { Metadata } from "next";
-import type { PostWithUser } from "@/types/post";
+import type { Post } from "@/types/post";
 import { PostsHeader } from "@/components/posts/PostsHeader";
 import { PostsList } from "@/components/posts/PostsList";
 import { EmptyState } from "@/components/posts/EmptyState";
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   description: "Browse all posts from our community",
 };
 
-async function getPosts(): Promise<PostWithUser[]> {
+async function getPosts(): Promise<Post[]> {
   const posts = await prisma.post.findMany({
     include: {
       user: {
@@ -28,7 +28,7 @@ async function getPosts(): Promise<PostWithUser[]> {
     },
   });
 
-  return JSON.parse(JSON.stringify(posts)) as PostWithUser[];
+  return JSON.parse(JSON.stringify(posts)) as Post[];
 }
 
 export default async function PostsPage() {

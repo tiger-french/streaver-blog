@@ -1,0 +1,60 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Company {
+  id          Int    @id @default(autoincrement())
+  name        String @unique
+  catchPhrase String
+  bs          String
+  users       User[]
+
+  @@map("companies")
+}
+
+model User {
+  id        Int      @id
+  name      String
+  username  String
+  email     String
+  phone     String?
+  website   String?
+  companyId Int
+  company   Company  @relation(fields: [companyId], references: [id])
+  address   Address?
+  posts     Post[]
+
+  @@map("users")
+}
+
+model Address {
+  id      Int    @id @default(autoincrement())
+  userId  Int    @unique
+  street  String
+  suite   String
+  city    String
+  zipcode String
+  lat     String
+  lng     String
+  user    User   @relation(fields: [userId], references: [id])
+
+  @@map("addresses")
+}
+
+model Post {
+  id     Int    @id
+  userId Int
+  title  String
+  body   String
+  user   User   @relation(fields: [userId], references: [id])
+
+  @@map("posts")
+}

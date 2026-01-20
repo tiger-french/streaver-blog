@@ -8,7 +8,7 @@ type PostCardProps = {
 
 const BODY_PREVIEW_LENGTH = 150;
 
-function truncateBody(body: string, maxLength: number): string {
+export function truncateBody(body: string, maxLength: number): string {
   if (body.length <= maxLength) {
     return body;
   }

@@ -3,11 +3,9 @@ import * as React from "react";
 type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
 type HeadingTag = "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
 
-type HeadingProps = {
+type HeadingProps = React.HTMLAttributes<HTMLHeadingElement> & {
   level: HeadingLevel;
-  children: React.ReactNode;
-  className?: string;
-  as?: "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
+  as?: HeadingTag;
 };
 
 const headingSizes: Record<HeadingLevel, string> = {

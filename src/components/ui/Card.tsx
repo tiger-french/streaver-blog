@@ -4,9 +4,15 @@ type CardProps = {
   children: React.ReactNode;
   className?: string;
   hover?: boolean;
+  onClick?: () => void;
 };
 
-export function Card({ children, className = "", hover = false }: CardProps) {
+export function Card({
+  children,
+  className = "",
+  hover = false,
+  onClick,
+}: CardProps) {
   const baseClasses =
     "bg-white dark:bg-zinc-900 rounded-lg shadow-sm border border-zinc-200 dark:border-zinc-800";
   const hoverClasses = hover
@@ -14,7 +20,11 @@ export function Card({ children, className = "", hover = false }: CardProps) {
     : "";
   const classes = `${baseClasses} ${hoverClasses} ${className}`;
 
-  return <div className={classes}>{children}</div>;
+  return (
+    <div className={classes} onClick={onClick}>
+      {children}
+    </div>
+  );
 }
 
 type CardHeaderProps = {

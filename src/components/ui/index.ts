@@ -7,3 +7,5 @@ export { Badge } from "./Badge";
 export { Modal } from "./Modal";
 export { Select } from "./Select";
 export { Skeleton } from "./Skeleton";
+export { ErrorBanner } from "./ErrorBanner";
+export { Toast } from "./Toast";

@@ -3,6 +3,7 @@
 import { getPosts, getUsersWithPosts } from "./posts";
 import { prisma } from "./prisma";
 import { PAGINATION } from "./constants";
+import { PostNotFoundError, InvalidPostIdError } from "./errors";
 import type { Post } from "@/types/post";
 import type { User } from "@/types/user";
 
@@ -25,6 +26,7 @@ export async function getPostsAction(
 ): Promise<PostsResponse> {
   const filters = userId ? { userId } : undefined;
 
+  // Arguably we could just fetch the list from current posts instead of doing these two
   const postsResult = await getPosts(filters, { page, limit });
   const users = await getUsersWithPosts();
 
@@ -42,8 +44,17 @@ export async function getPostsAction(
 }
 
 export async function deletePostAction(postId: number): Promise<void> {
-  if (isNaN(postId)) {
-    throw new Error("Invalid post ID");
+  if (isNaN(postId) || postId <= 0) {
+    throw new InvalidPostIdError();
+  }
+
+  const post = await prisma.post.findUnique({
+    where: { id: postId },
+    select: { id: true },
+  });
+
+  if (!post) {
+    throw new PostNotFoundError();
   }
 
   try {
@@ -51,9 +62,7 @@ export async function deletePostAction(postId: number): Promise<void> {
       where: { id: postId },
     });
   } catch (error) {
-    if (error instanceof Error && error.message.includes("Record to delete does not exist")) {
-      throw new Error("Post not found");
-    }
+    console.error('Error while deleting post', error)
     throw new Error("Failed to delete post");
   }
 }

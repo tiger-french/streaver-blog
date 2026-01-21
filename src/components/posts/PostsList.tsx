@@ -4,6 +4,8 @@ import { useEffect, useState, useRef, lazy, Suspense } from "react";
 import type { Post } from "@/types/post";
 import { PostModal } from "./PostModal";
 import { DeletePostModal } from "./DeletePostModal";
+import { Toast } from "@/components/ui/Toast";
+import { Button } from "@/components/ui/Button";
 import { useDeletePost } from "@/hooks/useDeletePost";
 
 // Lazy load PostCard
@@ -16,6 +18,7 @@ type PostsListProps = {
   onLoadNextPage?: () => void;
   hasNextPage?: boolean;
   isFetchingNextPage?: boolean;
+  currentUserId?: number;
 };
 
 export function PostsList({
@@ -28,6 +31,7 @@ export function PostsList({
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [postToDelete, setPostToDelete] = useState<Post | null>(null);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [toastError, setToastError] = useState<string | null>(null);
   const nextPageTriggerRef = useRef<HTMLDivElement>(null);
   const deletePostMutation = useDeletePost();
 
@@ -57,6 +61,18 @@ export function PostsList({
     deletePostMutation.mutate(postToDelete.id, {
       onSuccess: () => {
         handleCloseDeleteModal();
+      },
+      onError: (error: Error) => {
+        handleCloseDeleteModal();
+        setToastError(error.message || "Failed to delete post");
+      },
+    });
+  };
+
+  const handleSimulateError = () => {
+    deletePostMutation.mutate(9999, {
+      onError: (error: Error) => {
+        setToastError(error.message || "Failed to delete post (simulated error)");
       },
     });
   };
@@ -89,6 +105,19 @@ export function PostsList({
 
   return (
     <>
+      {/* Simulate Error Button - for testing */}
+      <div className="mb-4 flex justify-end">
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={handleSimulateError}
+          disabled={deletePostMutation.isPending}
+          className="text-orange-600 dark:text-orange-400 border-orange-300 dark:border-orange-700"
+        >
+          {deletePostMutation.isPending ? "Deleting..." : "Simulate Delete Error (ID: 9999)"}
+        </Button>
+      </div>
+
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {posts.map((post) => (
           <Suspense
@@ -132,6 +161,14 @@ export function PostsList({
         onConfirm={handleConfirmDelete}
         isDeleting={deletePostMutation.isPending}
       />
+
+      {toastError && (
+        <Toast
+          message={toastError}
+          type="error"
+          onClose={() => setToastError(null)}
+        />
+      )}
     </>
   );
 }

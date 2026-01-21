@@ -20,7 +20,6 @@ export function Select({
   options,
   value,
   onChange,
-  placeholder = "Select...",
   className = "",
   "aria-label": ariaLabel,
 }: SelectProps) {

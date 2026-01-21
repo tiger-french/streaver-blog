@@ -1,7 +1,7 @@
 "use client";
 
 import { useInfiniteQuery } from "@tanstack/react-query";
-import type { InfiniteData, InfiniteQueryPageParamsOptions } from "@tanstack/react-query";
+import type { InfiniteData } from "@tanstack/react-query";
 import { PAGINATION } from "@/lib/constants";
 import { getPostsAction } from "@/lib/actions";
 

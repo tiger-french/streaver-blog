@@ -1,42 +1,33 @@
-import { prisma } from "@/lib/prisma";
-import type { Metadata } from "next";
-import type { Post } from "@/types/post";
 import { PostsHeader } from "@/components/posts/PostsHeader";
 import { PostsList } from "@/components/posts/PostsList";
 import { EmptyState } from "@/components/posts/EmptyState";
 import { PageWrapper } from "@/components/layout/PageWrapper";
+import { getPosts, getUsersWithPosts } from "@/lib/posts";
 
-export const metadata: Metadata = {
-  title: "Posts | Streaver Blog",
-  description: "Browse all posts from our community",
+type PostsPageProps = {
+  searchParams: Promise<{ userId?: string }> | { userId?: string };
 };
 
-async function getPosts(): Promise<Post[]> {
-  const posts = await prisma.post.findMany({
-    include: {
-      user: {
-        select: {
-          id: true,
-          name: true,
-          username: true,
-          email: true,
-        },
-      },
-    },
-    orderBy: {
-      id: "asc",
-    },
-  });
+export default async function PostsPage({ searchParams }: PostsPageProps) {
+  const params = searchParams instanceof Promise ? await searchParams : searchParams;
+  const userIdParam = params?.userId;
 
-  return JSON.parse(JSON.stringify(posts)) as Post[];
-}
+  const filters = userIdParam && !isNaN(parseInt(userIdParam, 10))
+    ? { userId: parseInt(userIdParam, 10) }
+    : undefined;
 
-export default async function PostsPage() {
-  const posts = await getPosts();
+  /*
+    Load all posts and users (with posts) to fill out the filter selector.
+    We could potentially fill out the list of users by fetching all posts. 
+  */ 
+  const [posts, users] = await Promise.all([
+    getPosts(filters),
+    getUsersWithPosts(),
+  ]);
 
   return (
     <PageWrapper>
-      <PostsHeader />
+      <PostsHeader users={users} />
       {posts.length === 0 ? <EmptyState /> : <PostsList posts={posts} />}
     </PageWrapper>
   );

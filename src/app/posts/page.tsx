@@ -1,8 +1,11 @@
-import { PostsHeader } from "@/components/posts/PostsHeader";
-import { PostsList } from "@/components/posts/PostsList";
-import { EmptyState } from "@/components/posts/EmptyState";
-import { PageWrapper } from "@/components/layout/PageWrapper";
+import { Suspense } from "react";
+import { PostsClient } from "@/components/posts/PostsClient";
+import { PostsLoading } from "@/components/posts/PostsLoading";
 import { getPosts, getUsersWithPosts } from "@/lib/posts";
+import { PAGINATION } from "@/lib/constants";
+import type { InfiniteData } from "@tanstack/react-query";
+import type { PostsResponse } from "@/hooks/usePostsInfinite";
+
 
 type PostsPageProps = {
   searchParams: Promise<{ userId?: string }> | { userId?: string };
@@ -16,19 +19,32 @@ export default async function PostsPage({ searchParams }: PostsPageProps) {
     ? { userId: parseInt(userIdParam, 10) }
     : undefined;
 
-  /*
-    Load all posts and users (with posts) to fill out the filter selector.
-    We could potentially fill out the list of users by fetching all posts. 
-  */ 
-  const [posts, users] = await Promise.all([
-    getPosts(filters),
+  // Fetch initial data server-side
+  const [postsResult, users] = await Promise.all([
+    getPosts(filters, { page: PAGINATION.DEFAULT_PAGE, limit: PAGINATION.DEFAULT_LIMIT }),
     getUsersWithPosts(),
   ]);
 
+  const initialData: InfiniteData<PostsResponse> = {
+    pages: [
+      {
+        posts: postsResult.posts,
+        users,
+        pagination: {
+          page: PAGINATION.DEFAULT_PAGE,
+          limit: PAGINATION.DEFAULT_LIMIT,
+          totalPosts: postsResult.total,
+          totalPages: postsResult.totalPages,
+          hasMore: PAGINATION.DEFAULT_PAGE < postsResult.totalPages,
+        },
+      },
+    ],
+    pageParams: [PAGINATION.DEFAULT_PAGE],
+  };
+
   return (
-    <PageWrapper>
-      <PostsHeader users={users} />
-      {posts.length === 0 ? <EmptyState /> : <PostsList posts={posts} />}
-    </PageWrapper>
+    <Suspense fallback={<PostsLoading />}>
+      <PostsClient initialData={initialData} initialUserId={filters?.userId} />
+    </Suspense>
   );
 }

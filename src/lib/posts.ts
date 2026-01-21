@@ -6,25 +6,55 @@ type PostFilters = {
   userId?: number;
 };
 
-export async function getPosts(filters?: PostFilters): Promise<Post[]> {
-  const posts = await prisma.post.findMany({
-    where: filters ? { userId: filters.userId } : undefined,
-    include: {
-      user: {
-        select: {
-          id: true,
-          name: true,
-          username: true,
-          email: true,
+type PaginationOptions = {
+  page: number;
+  limit: number;
+};
+
+type PaginatedPostsResult = {
+  posts: Post[];
+  total: number;
+  totalPages: number;
+};
+
+export async function getPosts(
+  filters?: PostFilters,
+  pagination?: PaginationOptions
+): Promise<PaginatedPostsResult> {
+  const where = filters ? { userId: filters.userId } : undefined;
+
+  const skip = pagination ? (pagination.page - 1) * pagination.limit : undefined;
+  const take = pagination?.limit;
+
+  const [posts, total] = await Promise.all([
+    prisma.post.findMany({
+      where,
+      skip,
+      take,
+      include: {
+        user: {
+          select: {
+            id: true,
+            name: true,
+            username: true,
+            email: true,
+          },
         },
       },
-    },
-    orderBy: {
-      id: "asc",
-    },
-  });
+      orderBy: {
+        id: "asc",
+      },
+    }),
+    prisma.post.count({ where }),
+  ]);
 
-  return JSON.parse(JSON.stringify(posts)) as Post[];
+  const totalPages = pagination ? Math.ceil(total / pagination.limit) : 1;
+
+  return {
+    posts: JSON.parse(JSON.stringify(posts)) as Post[],
+    total,
+    totalPages,
+  };
 }
 
 export async function getUsersWithPosts(): Promise<User[]> {

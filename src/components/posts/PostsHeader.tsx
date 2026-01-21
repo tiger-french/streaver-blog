@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { Skeleton } from "@/components/ui/Skeleton";
 import type { User } from "@/types/user";
 import { PostsFilter } from "./PostsFilter";
 
@@ -10,7 +11,7 @@ type PostsHeaderProps = {
 function FilterFallback() {
   return (
     <div className="flex items-center gap-4 mt-4">
-      <div className="h-10 w-48 bg-zinc-200 dark:bg-zinc-800 rounded animate-pulse"></div>
+      <Skeleton className="h-10 w-48" />
     </div>
   );
 }

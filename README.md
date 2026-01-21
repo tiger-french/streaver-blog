@@ -76,11 +76,6 @@ Note these steps have been tested on a MacBook Pro (on Tahoel 26.1) only.
 # Run all tests
 pnpm test
 
-# Run tests in UI mode
-pnpm test:ui
-
-# Run tests with coverage
-pnpm test:coverage
 ```
 
 ## Key Features Implementation
@@ -105,6 +100,8 @@ pnpm test:coverage
 - Subsequent pages loaded client-side
 
 ## Database Schema
+
+The database schema file and seeding script can be found at the prisma folder in the root of this project.
 
 - **Users**: User information
 - **Posts**: Blog posts with user relationship

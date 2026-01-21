@@ -64,7 +64,8 @@ export function PostsList({
       },
       onError: (error: Error) => {
         handleCloseDeleteModal();
-        setToastError(error.message || "Failed to delete post");
+        console.error(error)
+        setToastError("Failed to delete post");
       },
     });
   };
@@ -72,7 +73,8 @@ export function PostsList({
   const handleSimulateError = () => {
     deletePostMutation.mutate(9999, {
       onError: (error: Error) => {
-        setToastError(error.message || "Failed to delete post (simulated error)");
+        console.error('error while deleting post', error)
+        setToastError("Failed to delete post (simulated error)");
       },
     });
   };
@@ -114,7 +116,7 @@ export function PostsList({
           disabled={deletePostMutation.isPending}
           className="text-orange-600 dark:text-orange-400 border-orange-300 dark:border-orange-700"
         >
-          {deletePostMutation.isPending ? "Deleting..." : "Simulate Delete Error (ID: 9999)"}
+          {deletePostMutation.isPending ? "Deleting..." : "Simulate server-side error"}
         </Button>
       </div>
 

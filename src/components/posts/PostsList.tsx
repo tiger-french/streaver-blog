@@ -3,6 +3,8 @@
 import { useEffect, useState, useRef, lazy, Suspense } from "react";
 import type { Post } from "@/types/post";
 import { PostModal } from "./PostModal";
+import { DeletePostModal } from "./DeletePostModal";
+import { useDeletePost } from "@/hooks/useDeletePost";
 
 // Lazy load PostCard
 const PostCard = lazy(() =>
@@ -24,7 +26,10 @@ export function PostsList({
 }: PostsListProps) {
   const [selectedPost, setSelectedPost] = useState<Post | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [postToDelete, setPostToDelete] = useState<Post | null>(null);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const nextPageTriggerRef = useRef<HTMLDivElement>(null);
+  const deletePostMutation = useDeletePost();
 
   const handlePostClick = (post: Post) => {
     setSelectedPost(post);
@@ -34,6 +39,26 @@ export function PostsList({
   const handleCloseModal = () => {
     setIsModalOpen(false);
     setTimeout(() => setSelectedPost(null), 200);
+  };
+
+  const handleDeleteClick = (post: Post) => {
+    setPostToDelete(post);
+    setIsDeleteModalOpen(true);
+  };
+
+  const handleCloseDeleteModal = () => {
+    setIsDeleteModalOpen(false);
+    setTimeout(() => setPostToDelete(null), 200);
+  };
+
+  const handleConfirmDelete = () => {
+    if (!postToDelete) return;
+
+    deletePostMutation.mutate(postToDelete.id, {
+      onSuccess: () => {
+        handleCloseDeleteModal();
+      },
+    });
   };
 
   useEffect(() => {
@@ -72,7 +97,11 @@ export function PostsList({
               <div className="h-48 bg-zinc-100 dark:bg-zinc-800 rounded-lg animate-pulse" />
             }
           >
-            <PostCard post={post} onClick={() => handlePostClick(post)} />
+            <PostCard
+              post={post}
+              onClick={() => handlePostClick(post)}
+              onDelete={handleDeleteClick}
+            />
           </Suspense>
         ))}
       </div>
@@ -94,6 +123,14 @@ export function PostsList({
         post={selectedPost}
         isOpen={isModalOpen}
         onClose={handleCloseModal}
+      />
+
+      <DeletePostModal
+        post={postToDelete}
+        isOpen={isDeleteModalOpen}
+        onClose={handleCloseDeleteModal}
+        onConfirm={handleConfirmDelete}
+        isDeleting={deletePostMutation.isPending}
       />
     </>
   );

@@ -1,0 +1,1 @@
+export { PostsLoading } from "./PostsLoading";

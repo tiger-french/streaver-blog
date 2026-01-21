@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Skeleton } from "@/components/ui/Skeleton";
 import type { User } from "@/types/user";
-import { PostsFilter } from "./PostsFilter";
+import { PostsFilter } from "../PostsFilter";
 
 type PostsHeaderProps = {
   users: User[];

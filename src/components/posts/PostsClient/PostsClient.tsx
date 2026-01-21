@@ -2,9 +2,9 @@
 
 import * as React from "react";
 import { useSearchParams } from "next/navigation";
-import { PostsHeader } from "./PostsHeader";
-import { PostsList } from "./PostsList";
-import { EmptyState } from "./EmptyState";
+import { PostsHeader } from "../PostsHeader";
+import { PostsList } from "../PostsList";
+import { EmptyState } from "../EmptyState";
 import { PageWrapper } from "@/components/layout/PageWrapper";
 import { ErrorBanner } from "@/components/ui/ErrorBanner";
 import { usePostsInfinite } from "@/hooks/usePostsInfinite";

@@ -54,6 +54,7 @@ export async function deletePostAction(postId: number): Promise<void> {
   });
 
   if (!post) {
+    // This should show up as bad request
     throw new PostNotFoundError();
   }
 

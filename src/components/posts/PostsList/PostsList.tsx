@@ -2,15 +2,15 @@
 
 import { useEffect, useState, useRef, lazy, Suspense } from "react";
 import type { Post } from "@/types/post";
-import { PostModal } from "./PostModal";
-import { DeletePostModal } from "./DeletePostModal";
+import { PostModal } from "../PostModal";
+import { DeletePostModal } from "../DeletePostModal";
 import { Toast } from "@/components/ui/Toast";
 import { Button } from "@/components/ui/Button";
 import { useDeletePost } from "@/hooks/useDeletePost";
 
 // Lazy load PostCard
 const PostCard = lazy(() =>
-  import("./PostCard").then((module) => ({ default: module.PostCard }))
+  import("../PostCard").then((module) => ({ default: module.PostCard }))
 );
 
 type PostsListProps = {

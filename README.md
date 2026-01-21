@@ -20,18 +20,23 @@ A blog application built with Next.js, TypeScript, Prisma, and React Query. Feat
 
 ### Docker Deployment
 
+**Step 1: Build the Docker image**
+```bash
+docker build -t streaver-blog .
+```
+
+**Step 2: Run the container**
 ```bash
 docker run -p 3000:3000 \
   -e DATABASE_URL="file:./prisma/data/prod.db" \
   -v $(pwd)/prisma/data:/app/prisma/data \
-  $(docker build -q .)
+  streaver-blog
 ```
 
-This command will:
-1. Build the Docker image
-2. Push database schema (create/update tables)
-3. Seed the database with data from JSONPlaceholder APIs
-4. Start the production server
+When the container starts, it will automatically:
+1. Push database schema (create/update tables)
+2. Seed the database with data from JSONPlaceholder APIs
+3. Start the production server
 
 Then open [http://localhost:3000](http://localhost:3000) in your browser.
 

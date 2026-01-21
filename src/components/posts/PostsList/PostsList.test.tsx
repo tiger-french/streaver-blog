@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@/test/test-utils";
 import { PostsList } from "./PostsList";
 import type { Post } from "@/types/post";
 
@@ -17,11 +17,15 @@ const createMockPost = (id: number): Post => ({
 });
 
 describe("PostsList", () => {
-  it("should render list of posts", () => {
+  it("should render list of posts", async () => {
     const posts = [createMockPost(1), createMockPost(2), createMockPost(3)];
     render(<PostsList posts={posts} />);
     
-    expect(screen.getByText("Post 1")).toBeInTheDocument();
+    // Wait for lazy-loaded PostCard components to render
+    await waitFor(() => {
+      expect(screen.getByText("Post 1")).toBeInTheDocument();
+    });
+    
     expect(screen.getByText("Post 2")).toBeInTheDocument();
     expect(screen.getByText("Post 3")).toBeInTheDocument();
   });
@@ -34,11 +38,15 @@ describe("PostsList", () => {
     expect(gridContainer?.children).toHaveLength(0);
   });
 
-  it("should render single post", () => {
+  it("should render single post", async () => {
     const posts = [createMockPost(1)];
     render(<PostsList posts={posts} />);
     
-    expect(screen.getByText("Post 1")).toBeInTheDocument();
+    // Wait for lazy-loaded PostCard component to render
+    await waitFor(() => {
+      expect(screen.getByText("Post 1")).toBeInTheDocument();
+    });
+    
     expect(screen.getByText("User 1")).toBeInTheDocument();
   });
 });
